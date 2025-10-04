@@ -1,0 +1,25 @@
+import json
+import boto3
+sns_client = boto3.client('sns')
+SNS_TOPIC_ARN = 'arn:aws:sns:us-east-1:686255962006:mytopic:b485baac-1d10-4c08-8154-7958fef23a49'
+def lambda_handler(event, context):
+    print("Received SQS event:", json.dumps(event, indent=2))
+    for record in event['Records']:
+        message_id = record['messageId']
+        body = record['body']
+        print("\n--- SQS Message Received ---")
+        print(f"Message ID: {message_id}")
+        print(f"Body: {body}")
+        try:
+            response = sns_client.publish(
+                TopicArn=SNS_TOPIC_ARN,
+                Message=body,
+                Subject=f"SQS Message ID: {message_id}"
+            )
+            print(f"Published to SNS. MessageId: {response['MessageId']}")
+        except Exception as e:
+            print(f"Error publishing to SNS: {e}")
+    return {
+        'statusCode': 200,
+        'body': json.dumps('Messages processed and sent to SNS')
+    }
